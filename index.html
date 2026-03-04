@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Behaviour Skills Online Test | Portal</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #a855f7;
+            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --glass: rgba(255, 255, 255, 0.95);
+            --danger: #ef4444;
+            --success: #22c55e;
+            --text-dark: #1f2937;
+            --glow: rgba(99, 102, 241, 0.2);
+        }
+
+        .theme-level-1 { --primary: #10b981; --bg-gradient: linear-gradient(135deg, #059669 0%, #10b981 100%); }
+        .theme-level-2 { --primary: #f59e0b; --bg-gradient: linear-gradient(135deg, #d97706 0%, #f59e0b 100%); }
+
+        * {
+            box-sizing: border-box;
+            margin: 0; padding: 0;
+            font-family: 'Poppins', sans-serif;
+            user-select: none; /* Anti-cheat */
+            transition: all 0.3s ease;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        /* Anti-Cheat Overlay */
+        #anti-cheat-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 9999;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            backdrop-filter: blur(8px);
+        }
+
+        .card {
+            background: var(--glass);
+            border-radius: 24px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 650px;
+            padding: 40px;
+            position: relative;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .hidden { display: none !important; }
+
+        h1 { color: var(--text-dark); margin-bottom: 0.5rem; text-align: center; font-weight: 600; }
+        .sub-text { color: #6b7280; text-align: center; margin-bottom: 2rem; font-size: 14px; }
+
+        /* Dashboard Level Styles */
+        .level-card {
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            border: 2px solid #f3f4f6;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .level-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .level-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 14px;
+        }
+
+        .stat-item { display: flex; flex-direction: column; }
+        .stat-label { color: #9ca3af; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .stat-value { font-weight: 600; color: var(--text-dark); }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn:hover { transform: translateY(-2px); filter: brightness(1.1); box-shadow: 0 5px 15px var(--glow); }
+        .btn-locked { background: #e5e7eb; color: #9ca3af; cursor: not-allowed; }
+        .btn-locked:hover { transform: none; box-shadow: none; }
+
+        textarea {
+            width: 100%;
+            height: 200px;
+            padding: 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 15px;
+            resize: none;
+            font-size: 15px;
+            outline: none;
+        }
+        textarea:focus { border-color: var(--primary); }
+
+        /* Footer Branding */
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            color: white;
+            font-size: 13px;
+            opacity: 0.9;
+        }
+        .footer a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            border-bottom: 1px dashed white;
+        }
+        .footer a:hover { color: #fdf2f2; border-bottom-style: solid; }
+
+        .dev-badge {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            padding: 8px 15px;
+            border-radius: 30px;
+            color: white;
+            font-size: 11px;
+            text-decoration: none;
+            border: 1px solid rgba(255,255,255,0.3);
+            z-index: 1000;
+        }
+
+        #success-popup {
+            position: fixed;
+            top: 50%; left: 50%; transform: translate(-50%, -50%);
+            background: white; padding: 30px; border-radius: 20px;
+            text-align: center; z-index: 10000; display: none;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+        }
+
+        @media (max-width: 480px) {
+            .card { padding: 25px; }
+            .level-stats { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body id="app-body">
+
+    <a href="https://instagram.com/devsahil01" target="_blank" class="dev-badge">
+        Developed by Developer Sahil
+    </a>
+
+    <div id="anti-cheat-overlay">
+        <i data-lucide="shield-alert" size="64" color="#ef4444"></i>
+        <h2 style="margin-top: 20px;">Tab Switching Detected!</h2>
+        <p id="warning-msg">Warning 1/3. Please stay on this tab.</p>
+        <button class="btn" style="max-width: 200px; margin-top: 20px;" onclick="resumeTest()">I Promise</button>
+    </div>
+
+    <div id="success-popup">
+        <i data-lucide="check-circle" size="64" color="#22c55e"></i>
+        <h2 style="margin-top: 15px;">Submitted!</h2>
+        <p>Your results are being processed.</p>
+    </div>
+
+    <!-- Screen 1: Login -->
+    <div id="login-screen" class="card">
+        <h1>Assessment Portal</h1>
+        <p class="sub-text">Behaviour Skills Evaluation System</p>
+        <div style="margin-bottom: 20px;">
+            <input type="text" id="student-name" placeholder="Enter Your Full Name" style="width: 100%; padding: 14px; border-radius: 12px; border: 2px solid #e5e7eb; font-size: 16px;">
+        </div>
+        <button class="btn" onclick="login()">Enter Dashboard <i data-lucide="arrow-right" size="18"></i></button>
+    </div>
+
+    <!-- Screen 2: Dashboard -->
+    <div id="dashboard-screen" class="card hidden">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2 id="welcome-name" style="font-size: 20px;">Welcome, Student</h2>
+            <button onclick="logout()" style="background: none; border: none; color: #ef4444; font-size: 12px; cursor: pointer; font-weight: 600;">LOGOUT</button>
+        </div>
+
+        <!-- Level 1 Card -->
+        <div class="level-card" id="card-l1">
+            <div class="level-header">
+                <div>
+                    <h3 style="display: flex; align-items: center; gap: 8px; color: #10b981;"><i data-lucide="zap" size="20"></i> Level 1</h3>
+                    <p style="font-size: 12px; color: #9ca3af;">Foundational Behaviour Skills</p>
+                </div>
+                <span id="status-l1" style="font-size: 12px; font-weight: 600; color: #9ca3af;">Status: Ready</span>
+            </div>
+            
+            <div id="results-l1" class="level-stats hidden">
+                <div class="stat-item"><span class="stat-label">Score</span><span class="stat-value" id="score-l1">0/25</span></div>
+                <div class="stat-item"><span class="stat-label">Accuracy</span><span class="stat-value" id="acc-l1">0%</span></div>
+            </div>
+
+            <button class="btn" id="btn-l1" onclick="startTest(1)">Start Test</button>
+        </div>
+
+        <!-- Level 2 Card -->
+        <div class="level-card" id="card-l2">
+            <div class="level-header">
+                <div>
+                    <h3 style="display: flex; align-items: center; gap: 8px; color: #f59e0b;"><i data-lucide="lock" id="icon-l2" size="20"></i> Level 2</h3>
+                    <p style="font-size: 12px; color: #9ca3af;">Advanced Behaviour Analysis</p>
+                </div>
+                <span id="status-l2" style="font-size: 12px; font-weight: 600; color: #9ca3af;">Status: Locked</span>
+            </div>
+
+            <div id="results-l2" class="level-stats hidden">
+                <div class="stat-item"><span class="stat-label">Score</span><span class="stat-value" id="score-l2">0/25</span></div>
+                <div class="stat-item"><span class="stat-label">Accuracy</span><span class="stat-value" id="acc-l2">0%</span></div>
+            </div>
+
+            <button class="btn btn-locked" id="btn-l2" onclick="handleL2Click()">Locked</button>
+        </div>
+    </div>
+
+    <!-- Screen 3: Test Engine -->
+    <div id="test-screen" class="card hidden">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 14px; font-weight: 600;">
+            <span id="q-label">Question 1 of 5</span>
+            <span id="timer" style="color: var(--primary);">00:00</span>
+        </div>
+        <div class="progress-bar" style="height: 6px; background: #eee; border-radius: 10px; margin-bottom: 20px; overflow: hidden;">
+            <div id="progress-fill" style="height: 100%; width: 20%; background: var(--primary);"></div>
+        </div>
+
+        <h3 id="question-text" style="margin-bottom: 20px; line-height: 1.5; font-size: 18px;">Question text here?</h3>
+        <textarea id="answer-input" placeholder="Type your descriptive answer here..."></textarea>
+
+        <div style="display: flex; gap: 10px; margin-top: 20px;">
+            <button class="btn btn-secondary" id="prev-btn" onclick="prevQ()" style="background: #9ca3af;">Previous</button>
+            <button class="btn" id="next-btn" onclick="nextQ()">Next</button>
+            <button class="btn hidden" id="submit-btn" onclick="submitTest()" style="background: #22c55e;">Submit Test</button>
+        </div>
+    </div>
+
+    <footer class="footer">
+        Developed by <b>Developer Sahil</b> | Instagram: <a href="https://instagram.com/devsahil01" target="_blank">@devsahil01</a>
+    </footer>
+
+    <script>
+        // CONFIG
+        const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbwKC7cEwjkAkdhR4YfSTeWrj9zHdxv1o9NPKTqo5xtzJvzD-Tal0KtkttxyF440_zXs/exec"; 
+        const QUESTIONS = {
+            1: [
+                { q: "Define Stress? Explain Mental Stress", a: "Stress is the body's reaction to pressure or challenges. It can affect both physical and mental health. Mental stress occurs due to worries, fear, or overthinking. It reduces concentration and affects mood and behavior. Proper relaxation, support, and positive thinking help control mental stress." },
+                { q: "Core factors of Human Values", a: "Human values guide a person's behavior in society. Honesty helps build trust and strong relationships. Respect teaches people to treat others with dignity. Responsibility encourages individuals to do their duties properly. Compassion and kindness help maintain harmony in society." },
+                { q: "Critical Thinking and Decision Making", a: "Critical thinking means analyzing information logically. It helps understand problems from different perspectives. Decision making is choosing the best option among alternatives. Both skills help solve problems effectively. These skills improve judgment in personal and professional life." },
+                { q: "Features of Life Skills", a: "Life skills help individuals manage daily challenges. They include communication and interpersonal skills. Decision making and problem solving are key abilities. Emotional control helps handle stress and conflicts. Life skills build confidence and improve relationships." },
+                { q: "Explain Empathy", a: "Empathy means understanding others' feelings and emotions. It helps build strong emotional connections. Empathy improves communication between people. It encourages kindness and support during difficult times. Empathy creates a caring and cooperative society." }
+            ],
+            2: [
+                { q: "Features of 21st Century Skills", a: "Critical thinking helps solve modern problems. Creativity encourages new and innovative ideas. Communication improves teamwork and understanding. Collaboration allows people to work effectively in groups. Digital literacy helps individuals use modern technology properly." },
+                { q: "Respect, Integrity and Morality", a: "Respect means valuing others and their opinions. Integrity means being honest and having strong principles. Morality helps people understand right and wrong actions. These qualities build trust in society. They guide individuals to behave ethically." },
+                { q: "Yoga and Meditation benefits", a: "Yoga improves physical fitness and flexibility. It includes breathing exercises and body postures. Meditation helps calm the mind and increase focus. Both practices reduce stress and anxiety. They improve overall mental and physical well being." },
+                { q: "Ways to Resolve Physical Stress", a: "Regular exercise keeps the body active and healthy. Proper sleep helps the body recover from fatigue. Healthy food improves physical strength and energy. Yoga and deep breathing reduce tension. Maintaining work life balance prevents physical stress." },
+                { q: "Define Self Awareness", a: "Self awareness means understanding one's emotions and thoughts. It helps identify strengths and weaknesses. It improves emotional control and behavior. Self aware people make better decisions. It supports personal growth and confidence." }
+            ]
+        };
+
+        // State
+        let appData = {
+            name: "",
+            warnings: 0,
+            activeTest: false,
+            l1: { completed: false, score: 0, totalMarks: 25, accuracy: 0 },
+            l2: { completed: false, score: 0, totalMarks: 25, accuracy: 0 }
+        };
+
+        let currentTest = { level: 1, qIndex: 0, answers: [], timer: 0, interval: null };
+
+        // Init
+        window.onload = () => {
+            lucide.createIcons();
+            loadState();
+            setupAntiCheat();
+        };
+
+        function setupAntiCheat() {
+            document.addEventListener('contextmenu', e => e.preventDefault());
+            document.addEventListener('copy', e => e.preventDefault());
+            document.addEventListener('paste', e => e.preventDefault());
+            document.addEventListener('selectstart', e => e.preventDefault());
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden && appData.activeTest) {
+                    appData.warnings++;
+                    if (appData.warnings >= 3) {
+                        submitTest(true);
+                    } else {
+                        document.getElementById('anti-cheat-overlay').style.display = 'flex';
+                        document.getElementById('warning-msg').innerText = `Warning ${appData.warnings}/3: Do not switch tabs!`;
+                    }
+                }
+            });
+        }
+
+        function resumeTest() { document.getElementById('anti-cheat-overlay').style.display = 'none'; }
+
+        function login() {
+            const nameInput = document.getElementById('student-name').value.trim();
+            if (!nameInput) return alert("Please enter your name.");
+            
+            appData.name = nameInput;
+            localStorage.setItem("studentName", nameInput);
+            
+            saveState();
+            showDashboard();
+        }
+
+        function showDashboard() {
+            hideAll();
+            setTheme('');
+            document.getElementById('dashboard-screen').classList.remove('hidden');
+            
+            const displayName = appData.name || localStorage.getItem("studentName") || "Student";
+            document.getElementById('welcome-name').innerText = `Welcome, ${displayName}`;
+
+            if (appData.l1.completed) {
+                document.getElementById('status-l1').innerText = "Status: Completed ✔";
+                document.getElementById('results-l1').classList.remove('hidden');
+                document.getElementById('score-l1').innerText = `${appData.l1.score}/25`;
+                document.getElementById('acc-l1').innerText = `${appData.l1.accuracy}%`;
+                document.getElementById('btn-l1').innerText = "Retake Level 1";
+            }
+
+            const l2Btn = document.getElementById('btn-l2');
+            const l2Icon = document.getElementById('icon-l2');
+            const l2Status = document.getElementById('status-l2');
+
+            if (appData.l1.completed && appData.l1.score >= 20) {
+                l2Btn.classList.remove('btn-locked');
+                l2Btn.innerText = appData.l2.completed ? "Retake Level 2" : "Start Test";
+                l2Icon.setAttribute('data-lucide', 'unlock');
+                l2Status.innerText = "Status: Unlocked 🔓";
+                if (appData.l2.completed) {
+                    document.getElementById('status-l2').innerText = "Status: Completed ✔";
+                    document.getElementById('results-l2').classList.remove('hidden');
+                    document.getElementById('score-l2').innerText = `${appData.l2.score}/25`;
+                    document.getElementById('acc-l2').innerText = `${appData.l2.accuracy}%`;
+                }
+            } else {
+                l2Btn.classList.add('btn-locked');
+                l2Btn.innerText = "Locked";
+                l2Icon.setAttribute('data-lucide', 'lock');
+                l2Status.innerText = "Status: Locked 🔒";
+            }
+            lucide.createIcons();
+        }
+
+        function handleL2Click() {
+            if (appData.l1.completed && appData.l1.score >= 20) startTest(2);
+            else alert("Complete Level 1 with 80% score (20/25) to unlock.");
+        }
+
+        function startTest(lvl) {
+            currentTest = { level: lvl, qIndex: 0, answers: new Array(5).fill(""), timer: 0 };
+            appData.activeTest = true;
+            appData.warnings = 0;
+            hideAll();
+            setTheme(lvl === 1 ? 'theme-level-1' : 'theme-level-2');
+            document.getElementById('test-screen').classList.remove('hidden');
+            startTimer();
+            renderQ();
+        }
+
+        function renderQ() {
+            const qSet = QUESTIONS[currentTest.level];
+            const q = qSet[currentTest.qIndex];
+            document.getElementById('q-label').innerText = `Question ${currentTest.qIndex + 1} of 5`;
+            document.getElementById('question-text').innerText = q.q;
+            document.getElementById('answer-input').value = currentTest.answers[currentTest.qIndex];
+            document.getElementById('progress-fill').style.width = ((currentTest.qIndex + 1) / 5) * 100 + "%";
+
+            document.getElementById('prev-btn').classList.toggle('hidden', currentTest.qIndex === 0);
+            const isLast = currentTest.qIndex === 4;
+            document.getElementById('next-btn').classList.toggle('hidden', isLast);
+            document.getElementById('submit-btn').classList.toggle('hidden', !isLast);
+        }
+
+        function nextQ() { saveAns(); currentTest.qIndex++; renderQ(); }
+        function prevQ() { saveAns(); currentTest.qIndex--; renderQ(); }
+        function saveAns() { currentTest.answers[currentTest.qIndex] = document.getElementById('answer-input').value.trim(); }
+
+        function startTimer() {
+            if (currentTest.interval) clearInterval(currentTest.interval);
+            currentTest.interval = setInterval(() => {
+                currentTest.timer++;
+                const m = Math.floor(currentTest.timer / 60).toString().padStart(2,'0');
+                const s = (currentTest.timer % 60).toString().padStart(2,'0');
+                document.getElementById('timer').innerText = `${m}:${s}`;
+            }, 1000);
+        }
+
+        function calculateMetrics() {
+            let totalAcc = 0;
+            let correctCount = 0;
+            const refQs = QUESTIONS[currentTest.level];
+
+            currentTest.answers.forEach((ans, i) => {
+                const ref = refQs[i].a;
+                const acc = getSimilarity(ans, ref);
+                totalAcc += acc;
+                if (acc >= 60) correctCount++;
+            });
+
+            const finalScore = correctCount * 5; 
+            const finalAcc = Math.round(totalAcc / 5);
+
+            return { score: finalScore, accuracy: finalAcc };
+        }
+
+        function getSimilarity(user, ref) {
+            if (!user) return 0;
+            const clean = s => s.toLowerCase().replace(/[^\w\s]/g, '').split(/\s+/).filter(w => w.length > 2);
+            const uWords = clean(user);
+            const rWords = clean(ref);
+            if (rWords.length === 0) return 0;
+
+            const matches = uWords.filter(w => rWords.includes(w));
+            const uniqueMatches = [...new Set(matches)];
+            const uniqueRef = [...new Set(rWords)];
+
+            const score = (uniqueMatches.length / uniqueRef.length) * 100;
+            return Math.min(Math.round(score), 100);
+        }
+
+        async function submitTest(auto = false) {
+            saveAns();
+            appData.activeTest = false;
+            clearInterval(currentTest.interval);
+
+            const { score, accuracy } = calculateMetrics();
+            const lvlKey = currentTest.level === 1 ? 'l1' : 'l2';
+
+            appData[lvlKey] = {
+                completed: true,
+                score: score,
+                totalMarks: 25,
+                accuracy: accuracy
+            };
+
+            saveState();
+
+            // Store result data in variables
+            const studentName = appData.name || localStorage.getItem("studentName") || "Unknown Student";
+            const level = "Level " + currentTest.level;
+            const percentage = ((score / 25) * 100) + "%";
+            const accuracyVal = accuracy + "%";
+            const dateTime = new Date().toLocaleString();
+
+            // Debugging log before sending
+            console.log("Submitting Result Data:", {
+                name: studentName,
+                level: level,
+                score: percentage,
+                accuracy: accuracyVal,
+                date_time: dateTime
+            });
+
+            // Payload for Google Sheets
+            const payload = {
+                name: studentName,
+                level: level,
+                score: percentage,
+                accuracy: accuracyVal,
+                date_time: dateTime,
+                status: "Submitted"
+            };
+
+            // Enhanced fetch submission
+            if (GOOGLE_SHEET_URL) {
+                fetch(GOOGLE_SHEET_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+            }
+
+            document.getElementById('success-popup').style.display = 'block';
+            setTimeout(() => {
+                document.getElementById('success-popup').style.display = 'none';
+                showDashboard();
+            }, 2000);
+        }
+
+        function hideAll() {
+            ['login-screen', 'dashboard-screen', 'test-screen'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+        }
+
+        function setTheme(theme) {
+            const body = document.getElementById('app-body');
+            body.className = theme || '';
+        }
+
+        function saveState() {
+            localStorage.setItem('behavior_state_v5', JSON.stringify(appData));
+        }
+
+        function loadState() {
+            const saved = localStorage.getItem('behavior_state_v5');
+            if (saved) {
+                appData = JSON.parse(saved);
+                if (appData.name) {
+                    localStorage.setItem("studentName", appData.name);
+                    showDashboard();
+                }
+            }
+        }
+
+        function logout() {
+            if (confirm("Reset application? All local progress will be lost.")) {
+                localStorage.removeItem('behavior_state_v5');
+                localStorage.removeItem('studentName');
+                location.reload();
+            }
+        }
+    </script>
+</body>
+</html>
